@@ -66,7 +66,7 @@ server.listen(port, () => console.log(`listening on port ${port}`));
 
 const io = new Server(server,{
   cors: {
-      origin: "*",
+      origin: "https://amindivar.vercel.app",
       methods: ["GET", "POST"],
       credentials: true,
       transports: ['websocket', 'polling'],
