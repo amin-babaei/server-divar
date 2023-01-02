@@ -66,7 +66,7 @@ server.listen(port, () => console.log(`listening on port ${port}`));
 
 const io = new Server(server, {
   cors: {
-    origin: "https://amindivar.vercel.app",
+    origin: "*",
     credentials: true,
   }})
   let users = [];
