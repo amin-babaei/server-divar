@@ -64,11 +64,15 @@ const port = process.env.PORT || 5000;
 const server = http.createServer(app)
 server.listen(port, () => console.log(`listening on port ${port}`));
 
-const io = new Server(server, {
+const io = new Server(server,{
   cors: {
-    origin: "*",
-    credentials: true,
-  }})
+      origin: "*",
+      methods: ["GET", "POST"],
+      credentials: true,
+      transports: ['websocket', 'polling'],
+  },
+  allowEIO3: true
+  })
   let users = [];
 
 const addUser = (userId, socketId) => {
