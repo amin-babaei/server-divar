@@ -1,0 +1,103 @@
+import jwt from "jsonwebtoken";
+import cookie from "cookie";
+import cookieParser from "cookie-parser";
+export const generateToken = (user) => {
+  return jwt.sign(
+    {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      isAdmin: user.isAdmin,
+    },
+    process.env.TOKEN_SECRET || "somethingsecret"
+  );
+};
+
+export const isAuth = (req, res, next) => {
+  const authorization = req.headers.authorization;
+  if (!authorization) return res.status(401).send({ message: "No Token" });
+
+  // const token = authorization.slice(7, authorization.length); // Bearer XXXXXX
+  const token = authorization.split(" ")[1];
+  // console.log(token);
+  try {
+    const verified = jwt.verify(token, process.env.TOKEN_SECRET || "somethingsecret");
+    req.user = verified;
+    // console.log(verified);
+    next();
+  } catch (error) {
+    res.status(401).send({ message: "Invalid Token" });
+  }
+};
+
+export const isAdmin = (req, res, next) => {
+  if (req.user && req.user.isAdmin) {
+    next();
+  } else {
+    res.status(401).send({ message: "شما ادمین نیستی" });
+  }
+};
+
+export const isAuthWithCookie = (req, res, next) => {
+  const parsedCookies = parseCookies(req);
+
+  if (!parsedCookies.userToken) {
+    return res.status(403).json({ message: "لطفا ابتدا لاگین کنید" });
+  }
+
+  const token = cookieParser.signedCookie(
+    parsedCookies.userToken,
+    process.env.COOKIE_PARSER_SECRET || "COOKIE PARSER SECRET"
+  );
+
+  try {
+    const verified = jwt.verify(token, process.env.TOKEN_SECRET || "somethingsecret");
+    req.user = verified;
+
+    next();
+  } catch (error) {
+    res.status(401).json({ message: "Invalid Token" });
+  }
+};
+
+export function setCookie(user, res) {
+  res.setHeader("Set-Cookie", [
+    cookie.serialize("userToken", generateToken(user), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: 'none',
+      maxAge: 30 * 24 * 60 * 60,
+      path: "/",
+    })
+  ])
+}
+
+function parseCookies(request) {
+  const list = {};
+  const cookieHeader = request.headers?.cookie;
+  if (!cookieHeader) return list;
+
+  cookieHeader.split(`;`).forEach(function (cookie) {
+    let [name, ...rest] = cookie.split(`=`);
+    name = name?.trim();
+    if (!name) return;
+    const value = rest.join(`=`).trim();
+    if (!value) return;
+    list[name] = decodeURIComponent(value);
+  });
+
+  return list;
+}
+
+export function convertSlug(titleStr){
+  titleStr = titleStr.replace(/^\s+|\s+$/g, '');
+  titleStr = titleStr.toLowerCase();
+  //persian support
+  titleStr = titleStr.replace(/[^a-z0-9_\s-ءاأإآؤئبتثجحخدذرزسشصضطظعغفقكلمنهويةى]#u/, '')
+  // Collapse whitespace and replace by -
+      .replace(/\s+/g, '-')
+      // Collapse dashes
+      .replace(/-+/g, '-');
+    let slugStr = titleStr;
+  return slugStr;
+}
