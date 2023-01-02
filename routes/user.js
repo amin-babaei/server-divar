@@ -117,7 +117,7 @@ router.post(
   })
 );
 
-router.get(
+router.delete(
   "/logout",
   asyncHandler(async (req, res) => {
     res.setHeader("Set-Cookie", [
