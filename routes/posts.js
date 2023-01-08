@@ -117,7 +117,7 @@ router.get(
     if (!user) return res.status(401).json({ message: "لطفا لاگین کنید" });
 
     const page = req.query.page || 1;
-    const limit =  1;
+    const limit =  6;
     
     const options = {
       page: parseInt(page),
@@ -156,7 +156,7 @@ router.get(
     if (!user) return res.status(401).json({ message: "لطفا لاگین کنید" });
 
     const page = req.query.page || 1;
-    const limit = 1;
+    const limit = 6;
     
     const options = {
       page: parseInt(page),
@@ -245,7 +245,7 @@ router.get("/", decideMiddleware, async (req, res) => {
   }
 
   const page = req.query.page || 1;
-  const limit = 3;
+  const limit = 6;
 
   const options = {
     page: parseInt(page),
