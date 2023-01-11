@@ -15,9 +15,9 @@ import http from 'http'
 dotenv.config();
 
 //set a middleware to parse data
+const app = express(fileURLToPath);
 app.use(express.json()); // parses application/json
 app.use(express.urlencoded({ extended: true })); // parses application/x-www-form-urlencoded
-const app = express(fileURLToPath);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
