@@ -9,15 +9,13 @@ import postRouter from "./routes/posts.js";
 import messageRouter from "./routes/message.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import {fileURLToPath} from 'url';
 import { Server } from "socket.io";
 import http from 'http'
 dotenv.config();
 
-const app = express(fileURLToPath);
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const app = express();
 
+const __dirname = path.resolve();
 app.use("/images", express.static(path.join(__dirname, "/public/images")));
 //set a middleware to parse data
 app.use(express.json()); // parses application/json
