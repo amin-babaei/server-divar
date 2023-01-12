@@ -14,14 +14,14 @@ import { Server } from "socket.io";
 import http from 'http'
 dotenv.config();
 
-//set a middleware to parse data
 const app = express(fileURLToPath);
-app.use(express.json()); // parses application/json
-app.use(express.urlencoded({ extended: true })); // parses application/x-www-form-urlencoded
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-app.use("/images", express.static(path.join(__dirname, "/public")));
+app.use("/images", express.static(path.join(__dirname, "/public/images")));
+//set a middleware to parse data
+app.use(express.json()); // parses application/json
+app.use(express.urlencoded({ extended: true })); // parses application/x-www-form-urlencoded
 // Connect to DB
 mongoose
   .connect(process.env.MONGO_URI, {
