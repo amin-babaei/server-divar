@@ -3,7 +3,7 @@ import shortId from "shortid";
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, "./tmp/images/");
+        cb(null, "./public/images/");
     },
     filename: (req, file, cb) => {
         cb(null, `${shortId.generate()}_${file.originalname}`);
@@ -18,4 +18,4 @@ const fileFilter = (req, file, cb) => {
     }
 };
 
-export const upload = multer({ dest: "./tmp/images/", storage, fileFilter });
+export const upload = multer({ dest: "images/", storage, fileFilter });

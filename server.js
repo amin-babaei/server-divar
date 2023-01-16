@@ -18,7 +18,7 @@ const app = express(fileURLToPath);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-app.use("/images", express.static(path.join(__dirname, "/tmp/images")));
+app.use("/images", express.static(path.join(__dirname, "public", "images")));
 //set a middleware to parse data
 app.use(express.json()); // parses application/json
 app.use(express.urlencoded({ extended: true })); // parses application/x-www-form-urlencoded
