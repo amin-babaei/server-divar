@@ -18,4 +18,4 @@ const fileFilter = (req, file, cb) => {
     }
 };
 
-export const upload = multer({ dest: "images/", storage, fileFilter });
+export const upload = multer({ dest: "./tmp/images/", storage, fileFilter });
