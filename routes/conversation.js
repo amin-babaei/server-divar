@@ -37,8 +37,6 @@ router.get("/find/:firstUserId/:secondUserId", async (req, res) => {
     const conversation = await Conversation.findOne({
       members: { $all: [req.params.firstUserId, req.params.secondUserId] },
     });
-    console.log(req.params.firstUserId)
-    console.log(req.params.secondUserId)
     res.status(200).json(conversation)
   } catch (err) {
     res.status(500).json(err);

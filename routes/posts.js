@@ -6,9 +6,8 @@ import shortId from "shortid";
 import PostCategory from "../models/postCategory.js";
 import cookie from "cookie";
 import User from "../models/user.js";
-import {upload} from '../multer.js'
-import {convertSlug} from '../utils.js'
-import e from "express";
+import { upload } from '../multer.js'
+import { convertSlug } from '../utils.js'
 
 function decideMiddleware(req, res, next) {
   const parsedCookie = cookie.parse(req.headers.cookie || "");
@@ -63,15 +62,15 @@ router.post(
   isAuthWithCookie,
   asyncHandler(async (req, res) => {
     const { title, description, isNetting, category, price } = req.body;
-    const image = `images/${req.file.filename}`;
-    
+    const image = req.file;
+
     const post = new Post({
       title,
-      slug:convertSlug(req.body.title),
+      slug: convertSlug(req.body.title),
       description,
       hashId: shortId.generate(),
       category,
-      image:image,
+      image: image,
       isNetting,
       price,
       creator: req.user._id,
@@ -80,8 +79,61 @@ router.post(
     await post.save();
 
     return res.status(201).json({
-      message: "پست جدید با موفقیت ساخته شد",data: post,
+      message: "پست جدید با موفقیت ساخته شد", data: post,
     });
+  })
+);
+
+// update post
+router.put(
+  "/edit/:postId",
+  upload.single('image'),
+  isAuthWithCookie,
+  asyncHandler(async (req, res) => {
+    const postId = req.params.postId;
+    const user = await User.findOne({ _id: req.user._id });
+    if (!user) return res.status(401).json({ message: "لطفا لاگین کنید" });
+
+    let { title, description, isNetting, category, price, image } = req.body;
+
+    const updates = {
+      title,
+      description,
+      isNetting,
+      category,
+      price
+    };
+
+    if (req.file) {
+      const image = req.file;
+      updates.image = image;
+    }
+    const post = await Post.findById(postId);
+
+    if (JSON.stringify(post.creator) !== JSON.stringify(user._id)) {
+      return res.status(401).json({ message: "شما اجازه این کار را ندارید" })
+    }
+
+    if (!post) {
+      const error = new Error('همچین آگهی پیدا نشد !');
+      error.statusCode = 404;
+      throw error;
+    }
+    Post.findOneAndUpdate({ _id: postId }, {
+      $set: updates
+    }, {
+      new: true
+    }).then(post => {
+      return res.status(201).json({
+        message: "آپدیت موفقیت آمیز بود", data: post,
+      });
+    })
+      .catch(err => {
+        return res.status(400).json({
+          message: "error", err,
+        });
+      });
+
   })
 );
 
@@ -103,7 +155,7 @@ router.put(
       user.bookmarkedPosts.push(req.params.postId);
       await user.save();
       await post.save();
-      return res.status(200).json({message: "با موفقیت نشانه گذاری شد" });
+      return res.status(200).json({ message: "با موفقیت نشانه گذاری شد" });
     }
   })
 );
@@ -117,8 +169,8 @@ router.get(
     if (!user) return res.status(401).json({ message: "لطفا لاگین کنید" });
 
     const page = req.query.page || 1;
-    const limit =  6;
-    
+    const limit = 6;
+
     const options = {
       page: parseInt(page),
       limit: parseInt(limit),
@@ -157,7 +209,7 @@ router.get(
 
     const page = req.query.page || 1;
     const limit = 6;
-    
+
     const options = {
       page: parseInt(page),
       limit: parseInt(limit),
@@ -188,23 +240,23 @@ router.delete(
     const post = await Post.findById(req.params.postId);
     const user = await User.findById(req.user._id);
 
-    if(!post) return res.status(404).json({message:"همچین پستی پیدا نشد"})
+    if (!post) return res.status(404).json({ message: "همچین پستی پیدا نشد" })
 
-    if(JSON.stringify(post.creator) === JSON.stringify(user._id)){
+    if (JSON.stringify(post.creator) === JSON.stringify(user._id)) {
       await Post.findByIdAndRemove(req.params.postId)
-      return res.status(200).json({message:"با موفقیت حذف شد"})
-    }else{
-      return res.status(403).json({message:"شما اجازه حذف ندارید"})
+      return res.status(200).json({ message: "با موفقیت حذف شد" })
+    } else {
+      return res.status(403).json({ message: "شما اجازه حذف ندارید" })
     }
   })
 );
 
 //  find one post by slug
-router.get("/:hashId/:slug",decideMiddleware, async (req, res) => {
+router.get("/:hashId/:slug", decideMiddleware, async (req, res) => {
   const slug = req.params.slug;
   const hashId = req.params.hashId;
   try {
-    let post = await Post.findOne({ hashId,slug })
+    let post = await Post.findOne({ hashId, slug })
       .populate({ path: "creator", select: "name phoneNumber email" })
       .populate({ path: "category", select: "title englishTitle" })
 
@@ -213,7 +265,7 @@ router.get("/:hashId/:slug",decideMiddleware, async (req, res) => {
     }
 
     if (req.user) {
-      
+
       if (post.bookmarkedUsers.includes(req.user._id)) {
         post.isBookmarked = true;
       }
