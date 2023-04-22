@@ -145,4 +145,22 @@ router.get(
   })
 );
 
+router.delete(
+  "/delete/:id",
+  isAuthWithCookie,
+  asyncHandler(async (req, res) => {
+    const userId = req.params.id;
+    const user = await User.findById(req.user._id)
+
+    if(!JSON.stringify(userId)) return res.status(404).json({ message: "همچین کاربری نداریم" })
+
+    if (JSON.stringify(user._id) === JSON.stringify(userId)) {
+      await User.findByIdAndRemove({_id: userId})
+      return res.status(200).json({ message: "حساب شما با موفقیت حذف شد" })
+    }else {
+      return res.status(403).json({ message: "شما اجازه حذف ندارید" })
+    }
+  })
+);
+
 export default router;
