@@ -8,6 +8,8 @@ import fetch from 'node-fetch';
 import { generateToken, isAdmin, isAuth, isAuthWithCookie, setCookie } from "./../utils.js";
 import cookie from "cookie";
 import Post from "../models/Post.js";
+import Conversation from "../models/Conversation.js";
+import Message from "../models/Message.js";
 
 const router = express.Router();
 
@@ -152,12 +154,14 @@ router.delete(
   asyncHandler(async (req, res) => {
     const userId = req.params.id;
     const user = await User.findById(req.user._id)
-    
-    if(!JSON.stringify(userId)) return res.status(404).json({ message: "همچین کاربری نداریم" })
+    const conversationId = await Conversation.find({members: { $in: userId }})
 
+    if(!JSON.stringify(userId)) return res.status(404).json({ message: "همچین کاربری نداریم" })
     if (JSON.stringify(user._id) === JSON.stringify(userId)) {
       await User.findByIdAndRemove({_id: userId})
       await Post.deleteMany({ creator: { $in: userId } })
+      await Conversation.deleteMany({ members: { $in: userId } })
+      await Message.deleteMany({ conversationId: { $in: conversationId.map(c => c._id) } })
       return res.status(200).json({ message: "حساب شما با موفقیت حذف شد" })
     }else {
       return res.status(403).json({ message: "شما اجازه حذف ندارید" })
