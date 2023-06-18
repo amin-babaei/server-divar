@@ -30,6 +30,7 @@ router.get("/", async (req, res) => {
     const user = userId
       ? await User.findById(userId)
       : await User.findOne({ name: name });
+    if(!user) return res.status(404).json({message:'یوزر پیدا نشد'})
     const {bookmarkedPosts, password, ...other } = user._doc;
     res.status(200).json(other);
   } catch (err) {
