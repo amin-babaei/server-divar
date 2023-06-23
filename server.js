@@ -94,6 +94,7 @@ io.on("connection", (socket) => {
   //take userId and socketId from user
   socket.on("addUser", (userId) => {
     addUser(userId, socket.id);
+    io.emit('users:update', Array.from(users.values()));
   });
 
   //send and get message
