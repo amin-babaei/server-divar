@@ -100,6 +100,7 @@ io.on("connection", (socket) => {
   //send and get message
   socket.on("sendMessage", ({ senderId, receiverId, text }) => {
     const user = getUser(receiverId);
+    if (text.trim().length === 0) return null
     if(user){
       io.to(user.socketId).emit("getMessage", {
         senderId,
@@ -107,7 +108,14 @@ io.on("connection", (socket) => {
       });
     }
   });
-
+  socket.on("typing", (data) => {
+    io.emit("userTyping",data);
+  });
+  
+  socket.on("stopTyping", () => {
+    io.emit("userStopTyping");
+  });
+  
   //when disconnect
   socket.on("disconnect", () => {
     console.log("a user disconnected!");

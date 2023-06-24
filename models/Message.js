@@ -10,6 +10,8 @@ const MessageSchema = new mongoose.Schema(
     },
     text: {
       type: String,
+      trim:true,
+      minLength:1
     },
   },
   { timestamps: true }
