@@ -108,21 +108,18 @@ io.on("connection", (socket) => {
       });
     }
   });
-  socket.on("typing", (data) => {
-    io.emit("userTyping",{
-      senderId : data.senderId,
-      reseverId : data.reseverId,
-      msg : data.msg
+  socket.on("typing", ({ senderId,receiverId }) => {
+    socket.broadcast.emit("typing", { senderId,receiverId });
   });
-  });
-  
+
   socket.on("stopTyping", () => {
-    io.emit("userStopTyping");
+    socket.broadcast.emit("stopTyping");
   });
   
   //when disconnect
   socket.on("disconnect", () => {
     console.log("a user disconnected!");
+    socket.broadcast.emit("stopTyping");
     removeUser(socket.id);
     io.emit("getUsers", users);
   });
