@@ -109,7 +109,11 @@ io.on("connection", (socket) => {
     }
   });
   socket.on("typing", (data) => {
-    io.emit("userTyping",data);
+    io.emit("userTyping",{
+      senderId : data.senderId,
+      reseverId : data.reseverId,
+      msg : data.msg
+  });
   });
   
   socket.on("stopTyping", () => {
