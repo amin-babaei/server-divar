@@ -1,1 +1,3 @@
-backend project of next-app project for next.js courses
+backend project of divar project
+
+using express js and socket io in this project
