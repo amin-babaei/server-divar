@@ -44,7 +44,7 @@ const origin =
 app.use(
   cors({
     credentials: true,
-    origin: true,
+    origin: origin,
   })
 );
 
