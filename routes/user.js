@@ -121,16 +121,22 @@ router.post(
   })
 );
 
-router.delete('/logout', asyncHandler(async (req, res) => {
-  res.setHeader('Set-Cookie', cookie.serialize('userToken', 'false', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 1,
-    path: '/',
-  }));
-  return res.status(200).json({ roles: null, auth: false });
-}));
+router.delete(
+  "/logout",
+  asyncHandler(async (req, res) => {
+    const cookieOptions = {
+      maxAge: 1,
+      httpOnly: true,
+      signed: true,
+      sameSite: "Lax",
+      secure: true,
+      path: "/",
+    };
+    // Set cookie
+    res.cookie("userToken", null, cookieOptions); //
+    return res.status(200).json({ roles: null, auth: false });
+  })
+);
 
 router.get(
   "/load",
