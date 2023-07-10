@@ -121,21 +121,16 @@ router.post(
   })
 );
 
-router.delete(
-  "/logout",
-  asyncHandler(async (req, res) => {
-    res.setHeader("Set-Cookie", [
-      cookie.serialize("userToken", "false", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV !== "development",
-        sameSite: 'none',
-        maxAge: 1,
-        path: "/",
-      })
-    ])
-    return res.status(200).json({ roles: null, auth: false });
-  })
-);
+router.delete('/logout', asyncHandler(async (req, res) => {
+  res.setHeader('Set-Cookie', cookie.serialize('userToken', 'false', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 1,
+    path: '/',
+  }));
+  return res.status(200).json({ roles: null, auth: false });
+}));
 
 router.get(
   "/load",

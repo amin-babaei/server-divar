@@ -61,15 +61,15 @@ export const isAuthWithCookie = (req, res, next) => {
 };
 
 export function setCookie(user, res) {
-  res.setHeader("Set-Cookie", [
-    cookie.serialize("userToken", generateToken(user), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV !== "development",
-      sameSite: 'none',
-      maxAge: 30 * 24 * 60 * 60,
-      path: "/",
-    })
-  ])
+  const token = generateToken(user);
+  const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 30 * 24 * 60 * 60,
+    path: '/',
+  };
+  res.setHeader('Set-Cookie', cookie.serialize('userToken', token, cookieOptions));
 }
 
 function parseCookies(request) {
