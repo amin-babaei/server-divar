@@ -128,8 +128,8 @@ router.delete(
       maxAge: 1,
       httpOnly: true,
       signed: true,
-      sameSite: "Lax",
-      secure: true,
+      sameSite: "none",
+      secure: process.env.NODE_ENV === "development" ? false : true,
       path: "/",
     };
     // Set cookie
