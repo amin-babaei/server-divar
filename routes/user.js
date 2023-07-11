@@ -129,9 +129,9 @@ router.delete(
       httpOnly: true,
       signed: true,
       sameSite: "none",
-      secure: process.env.NODE_ENV === "development" ? false : true,
+      secure: true,
       path: "/",
-      domain: "amindivar.onrender.com"
+      domain: process.env.NODE_ENV === "development" ? "localhost" : "amindivar.onrender.com",
     };
     // Set cookie
     res.cookie("userToken", null, cookieOptions); //
