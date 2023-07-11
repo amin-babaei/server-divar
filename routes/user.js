@@ -131,7 +131,7 @@ router.delete(
       sameSite: "none",
       secure: process.env.NODE_ENV === "development" ? false : true,
       path: "/",
-      domain: "amindivar.vercel.app"
+      domain: "amindivar.onrender.com"
     };
     // Set cookie
     res.cookie("userToken", null, cookieOptions); //
