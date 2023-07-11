@@ -128,7 +128,7 @@ router.delete(
       maxAge: 1,
       httpOnly: true,
       signed: true,
-      sameSite: "none",
+      sameSite: "strict",
       secure: true,
       path: "/",
       domain: process.env.NODE_ENV === "development" ? "localhost" : "amindivar.onrender.com",
