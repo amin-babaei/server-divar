@@ -67,7 +67,7 @@ export function setCookie(user, res) {
     signed: true, // Indicates if the cookie should be signed
     sameSite: "none",
     secure: process.env.NODE_ENV === "development" ? false : true,
-    domain: ".amindivar.com",
+    domain: "amindivar.onrender.com",
   };
   // res.setHeader("Set-Cookie", cookie.serialize("userToken", generateToken(user), cookieOptions));
   res.cookie("userToken", generateToken(user), cookieOptions); //
