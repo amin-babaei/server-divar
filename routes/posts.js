@@ -245,6 +245,9 @@ router.delete(
     if (JSON.stringify(post.creator) === JSON.stringify(user._id)) {
       await Post.findByIdAndRemove(req.params.postId)
       return res.status(200).json({ message: "با موفقیت حذف شد" })
+    } else if (user.isAdmin) {
+      await Post.findByIdAndRemove(req.params.postId)
+      return res.status(200).json({ message: "با موفقیت حذف شد" })
     } else {
       return res.status(403).json({ message: "شما اجازه حذف ندارید" })
     }
@@ -281,9 +284,8 @@ router.get("/:hashId/:slug", decideMiddleware, async (req, res) => {
 
 // query for posts based on query parameters
 router.get("/", decideMiddleware, async (req, res) => {
-  // console.log(req.user);
   const categoryid = req.query.categoryId;
-  const query = {};
+  const query = { verify: true }; // modify the query object to only include posts with verify=true
 
   if (categoryid) {
     query.category = categoryid;
@@ -335,4 +337,75 @@ router.get("/", decideMiddleware, async (req, res) => {
     });
 });
 
+router.get("/await-verify", isAuthWithCookie,isAdmin, async (req, res) => {
+  const categoryid = req.query.categoryId;
+  const query = { verify: false };
+
+  if (categoryid) {
+    query.category = categoryid;
+  }
+
+  const { category } = req.query || "";
+
+  if (category) {
+    const { _id } = await PostCategory.findOne({ englishTitle: category });
+    query.category = _id;
+  }
+
+  const page = req.query.page || 1;
+  const limit = 6;
+
+  const options = {
+    page: parseInt(page),
+    limit: parseInt(limit),
+    sort: {},
+    populate: {
+      path: "category",
+      select: "title englishTitle",
+    },
+  };
+
+  options.sort = setSort(req.query.sort);
+
+  Post.paginate(query, options)
+    .then((response) => {
+      const newDocs = response.docs.map((post) => {
+        if (!req.user) {
+          post = post.toObject();
+          delete post.bookmarkedUsers;
+          return post;
+        }
+        if (post.bookmarkedUsers.includes(req.user._id)) {
+          post.isBookmarked = true;
+        }
+        post = post.toObject();
+        delete post.bookmarkedUsers;
+        return post;
+      });
+
+      response.docs = newDocs;
+      return res.status(200).json({ data: response });
+    })
+    .catch((error) => {
+      return res.status(400).json({ message: error });
+    });
+});
+
+router.put("/verify/:postId",isAuthWithCookie,isAdmin, async (req, res) => {
+  try {
+    const postId = req.params.postId;
+    const post = await Post.findById(postId);
+
+    if (!post) {
+      return res.status(404).json({ message: "پستی با این مشخصات پیدا نشد" });
+    }
+
+    post.verify = true;
+    await post.save();
+
+    return res.status(200).json({ message: "پست مورد نظر تایید شد" });
+  } catch (error) {
+    return res.status(400).json({ message: error.message });
+  }
+});
 export default router;

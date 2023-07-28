@@ -14,6 +14,7 @@ const PostSchema = new mongoose.Schema(
     },
     price: { type: Number, required: true },
     image: { type: Object},
+    verify:{ type: Boolean, default: false },
     isBookmarked: { type: Boolean, default: false },
     bookmarkedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     isNetting: { type: Boolean, default: false },
